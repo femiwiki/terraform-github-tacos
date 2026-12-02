@@ -27,12 +27,12 @@ jobs:
       pull-requests: read
 
   shared-lint:
-    uses: femiwiki/.github/.github/workflows/shared-lint.yml@d0f4ea41c8996ff11ce5a2d888fbad1b823f1479
+    uses: femiwiki/.github/.github/workflows/shared-lint.yml@eb48941652c8f90eb25e7c5d51bbd7f11de6e8aa
     permissions:
       contents: read
 
   required-gate:
-    uses: femiwiki/.github/.github/workflows/required-gate.yml@d0f4ea41c8996ff11ce5a2d888fbad1b823f1479
+    uses: femiwiki/.github/.github/workflows/required-gate.yml@eb48941652c8f90eb25e7c5d51bbd7f11de6e8aa
     permissions:
       contents: read
 
