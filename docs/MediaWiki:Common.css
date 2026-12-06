@@ -80,7 +80,7 @@
 	background-color: var(--background-color-interactive-subtle--active);
 }
 
-.tacos-button-primary a,
+.tacos-button-primary a:link,
 .tacos-button-primary a:visited,
 .tacos-button-primary a:hover,
 .tacos-button-primary a:active {
