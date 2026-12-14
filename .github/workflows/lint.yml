@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dflook/tofu-fmt-check@7615b224655cdd667f6e82f6cf94534a2fd80f9a  # v3.1.0
+      - uses: dflook/tofu-fmt-check@217f229e54c371781fe9ab1939d76e3448624a5f  # v3.1.3
         with:
           path: .
 
