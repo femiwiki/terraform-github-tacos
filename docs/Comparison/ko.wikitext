@@ -1,0 +1,40 @@
+<!--T:title @57152733-->
+다른 도구와 비교
+
+<!--T:1 @03d5b82c-->
+풀 리퀘스트에서 OpenTofu나 Terraform을 플랜하는 도구는 이것 말고도 있습니다. 이 문서는 2026년 12월 기준으로, 각 도구의 공식 문서를 보고 이 액션과 비교합니다.
+
+<!--T:2 @a91fe768-->
+== 한눈에 보기 ==
+{| class="wikitable"
+! 도구 !! 실행되는 곳 !! 무엇을 플랜하고 적용하는지 !! 적용을 승인하는 사람 !! OpenTofu
+|-
+| terraform-github-tacos || 내 저장소의 GitHub Actions || 풀 리퀘스트를 플랜하고, 머지되면 기본 브랜치에서 다시 플랜해서 그 플랜을 적용합니다. 머지하기 전에 풀 리퀘스트를 적용하게 할 수도 있습니다. || 워크스페이스 GitHub 환경의 필수 리뷰어. 자동 적용 워크스페이스는 승인이 필요 없습니다. || 지원, Terraform도 지원
+|-
+| [https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/ui HCP Terraform VCS 워크플로] || HashiCorp의 서비스 || 풀 리퀘스트에는 적용할 수 없는 추측 플랜(speculative plan)을 돌리고, 브랜치에 커밋이 들어오면 실행을 새로 시작합니다. || HCP Terraform에서 실행을 확정하는 사용자. 자동 적용이면 승인이 필요 없습니다. || 미지원
+|-
+| [https://www.runatlantis.io/ Atlantis] || 직접 운영하는 서버. 웹훅으로 불립니다. || 풀 리퀘스트를 플랜하고, 누군가 <code>atlantis apply</code> 댓글을 달면 머지하기 전에 적용합니다. || 댓글을 단 사람. 풀 리퀘스트 승인처럼 정해 둔 적용 조건을 채워야 합니다. || 지원
+|-
+| [https://github.com/diggerhq/digger OpenTaco](옛 이름 digger) || 내 CI. Digger가 운영하거나 직접 운영하는 오케스트레이터가 시작합니다. || Atlantis와 같고 댓글은 <code>digger apply</code>입니다. <code>apply_after_merge</code>를 켜면 머지한 뒤에 적용합니다. || Atlantis와 같음 || 지원
+|-
+| [https://github.com/dflook/terraform-github-actions dflook/terraform-github-actions]만 쓰기 || GitHub Actions || 풀 리퀘스트의 플랜을 댓글로 달고, 푸시되면 새 플랜이 그 댓글과 같을 때만 적용합니다. || 워크플로에서 정하기 나름 || 지원(<code>dflook/tofu-*</code>)
+|-
+| [https://github.com/noise-rest/tf-via-pr tf-via-pr](옛 이름 OP5dev/TF-via-PR) || GitHub Actions. 잡 하나에 액션 하나 || 풀 리퀘스트를 플랜하고 플랜 파일을 아티팩트로 올립니다. 푸시되면 저장해 둔 그 플랜을 적용하고, <code>plan-parity</code>를 켜면 새 플랜과 다를 때 거부합니다. || 워크플로에서 정하기 나름(잡에 환경을 두는 식) || 지원
+|}
+
+<!--T:3 @ef54bad4-->
+== 이 액션을 쓰는 이유 ==
+HCP Terraform의 VCS 워크플로가 하는 일을 서비스 없이 합니다. 상태는 내 백엔드에 그대로 두고, 승인은 GitHub 환경의 승인을 씁니다. 이 액션이 쓰는 액션들이나 tf-via-pr과 비교하면, 플랜과 적용 둘레에서 워크플로가 직접 짜야 했을 부분을 갖추고 있습니다.
+* 머지한 뒤 기본 브랜치를 다시 플랜하고, 머지된 풀 리퀘스트의 플랜 댓글이 그 플랜을 보여 줍니다. 그래서 리뷰어는 다른 풀 리퀘스트들이 머지되기 전에 플랜한 내용이 아니라, 실제로 적용될 내용을 승인합니다.
+* 모듈이 워크스페이스마다 필수 리뷰어를 둔 환경을 만들고 게이트를 필수 검사로 둡니다. <code>pending</code> 스텝은 실수로 리뷰어 없이 만든 환경을 거부합니다.
+* 기본 브랜치의 가장 새 커밋만 적용하고, 아직 승인을 기다리는 예전 실행은 취소합니다.
+* 실행 로그가 만료된 뒤에도 남도록, 적용할 때마다 그 출력을 적용한 풀 리퀘스트에 댓글로 남깁니다.
+* 머지 전 적용을 골라 쓸 수 있고 GitHub의 쌓인 풀 리퀘스트(stacked PR)도 다룹니다. Dependabot에 플랜용 시크릿을 주지 않고도 Dependabot 풀 리퀘스트를 플랜하는 방법이 있습니다.
+
+<!--T:4 @0500f0a5-->
+== 다른 도구가 더 맞는 경우 ==
+* '''댓글로 적용하고, 풀 리퀘스트 사이에 잠금을 걸고 싶을 때.''' Atlantis와 OpenTaco는 풀 리퀘스트가 머지되거나 잠금이 풀릴 때까지 프로젝트를 그 풀 리퀘스트에 묶어 둡니다. 이 액션에는 그런 잠금이 없습니다. 머지한 뒤에는 가장 새 커밋만 적용하고, 머지하기 전에는 <code>require-up-to-date</code> 입력과 새 플랜이 다른 변경을 되돌릴 적용을 막습니다.
+* '''잡 하나에 액션 하나로 끝내고 싶을 때.''' tf-via-pr은 init, plan, apply를 직접 실행해서 다른 액션이 필요 없습니다. 이 액션은 여러 잡에서 부르고, 플랜과 적용은 dflook의 액션에 맡깁니다.
+* '''웹 UI, 정책, 관리형 상태가 있는 호스팅 서비스를 원할 때.''' HCP Terraform에 다 있지만 Terraform만 실행합니다.
+* '''드리프트 감지나 정책 엔진이 필요할 때.''' 이 액션에는 둘 다 없습니다. OpenTaco에는 둘 다 있고, tf-via-pr에는 정해진 시각에 refresh-only 플랜을 돌리는 예시가 있습니다.
+* '''저장소가 GitHub에 없을 때.''' 이 액션은 GitHub Actions와 GitHub 환경에서만 동작합니다.

@@ -1,0 +1,42 @@
+<languages />
+<translate>
+<!--T:1-->
+Other tools plan OpenTofu or Terraform in a pull request too. This page compares them with this one, as of December 2026, from each tool's own documentation.
+
+<!--T:2-->
+== At a glance ==
+{| class="wikitable"
+! Tool !! Where it runs !! What it plans and applies !! Who approves an apply !! OpenTofu
+|-
+| terraform-github-tacos || GitHub Actions, in your repository || Plans the pull request, plans again on the default branch once it merges, and applies that plan. Can instead apply the pull request before it merges. || The required reviewers of the workspace's GitHub environment, or nobody for a workspace in auto apply || Yes, or Terraform
+|-
+| [https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/ui HCP Terraform VCS workflow] || HashiCorp's service || Runs a speculative plan for the pull request, which cannot be applied, and a new run once a commit reaches the branch. || A user who confirms the run in HCP Terraform, or nobody with auto apply || No
+|-
+| [https://www.runatlantis.io/ Atlantis] || A server you host, called by webhooks || Plans the pull request and applies it when someone comments <code>atlantis apply</code>, before it merges. || Whoever comments, once the apply requirements you set, such as an approved pull request, are met || Yes
+|-
+| [https://github.com/diggerhq/digger OpenTaco], formerly digger || Your CI, started by an orchestrator that Digger hosts or you host || Like Atlantis, with <code>digger apply</code> comments; <code>apply_after_merge</code> applies after the merge instead. || Like Atlantis || Yes
+|-
+| [https://github.com/dflook/terraform-github-actions dflook/terraform-github-actions] alone || GitHub Actions || Comments the pull request's plan, and on the push applies only if a fresh plan matches that comment. || Whatever your workflow sets up || Yes, as <code>dflook/tofu-*</code>
+|-
+| [https://github.com/noise-rest/tf-via-pr tf-via-pr], formerly OP5dev/TF-via-PR || GitHub Actions, one action in one job || Plans the pull request and uploads the plan file as an artifact; on the push, applies that saved plan, and with <code>plan-parity</code> refuses it once a fresh plan differs. || Whatever your workflow sets up, such as an environment on the job || Yes
+|}
+
+<!--T:3-->
+== Why use this one ==
+It does what HCP Terraform's VCS workflow does, without a service: the state stays in your own backend, and the approval is GitHub's own environment approval. Compared with the actions it is built on, or with tf-via-pr, it brings the parts around the plan and the apply that a workflow would otherwise have to write itself:
+* The default branch is planned again after the merge, and the merged pull request's plan comment shows that plan, so the reviewer approves what will be applied rather than what the pull request planned before other pull requests merged.
+* The module creates an environment with required reviewers for each workspace and makes the gate a required check, and the <code>pending</code> step refuses an environment that has no reviewers by mistake.
+* Only the newest commit of the default branch applies, and older runs still waiting for approval are cancelled.
+* Each apply's output is kept as a comment on the pull request it applied, after the run logs expire.
+* Opt-in apply-before-merge, with native stacked pull requests, and a way to plan Dependabot pull requests without giving Dependabot the plan secrets.
+
+<!--T:4-->
+== When another tool fits better ==
+* '''You want to apply by commenting, with locks across pull requests.''' Atlantis and OpenTaco lock a project for one pull request until it merges or the lock is released. This action has no such lock: after the merge only the newest commit applies, and before the merge the <code>require-up-to-date</code> input and the fresh plan stop an apply that would undo another.
+* '''You want one action in one job.''' tf-via-pr runs init, plan and apply itself and needs no other action. This action is called in several jobs and leaves the planning and applying to dflook's actions.
+* '''You want a hosted service with a web UI, policies and managed state.''' HCP Terraform has them, but runs Terraform alone.
+* '''You want drift detection or a policy engine.''' This action has neither. OpenTaco has both, and tf-via-pr has an example of a scheduled refresh-only plan.
+* '''Your repository is not on GitHub.''' This action works only with GitHub Actions and GitHub environments.
+</translate>
+
+{{Prevnext}}
