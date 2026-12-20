@@ -10,4 +10,5 @@
 * sidebar-reference
 ** Special:MyLanguage/Module|sidebar-module
 ** Special:MyLanguage/Upgrading|sidebar-upgrading
+** Special:MyLanguage/Comparison|sidebar-comparison
 ** https://github.com/femiwiki/terraform-github-tacos/releases|sidebar-releases
