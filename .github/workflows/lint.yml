@@ -40,12 +40,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: chaotic-ground/wikven/actions/bake@9ddcfa222742894229284866b501230d2c78bbce  # v1.5.0
+      - uses: chaotic-ground/wikven/actions/bake@bf2aac74bc64d7b212346771f4f70a5a26c07db7  # v1.5.1
         with:
           source: docs
           output: dist
 
       # Fails on a source page Translate cannot read; a translation that is behind is only annotated
-      - uses: chaotic-ground/wikven/actions/check-translations@9ddcfa222742894229284866b501230d2c78bbce  # v1.5.0
+      - uses: chaotic-ground/wikven/actions/check-translations@bf2aac74bc64d7b212346771f4f70a5a26c07db7  # v1.5.1
         with:
           source: docs

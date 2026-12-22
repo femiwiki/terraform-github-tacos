@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - if: github.event.action != 'closed'
-        uses: chaotic-ground/wikven/actions/bake@9ddcfa222742894229284866b501230d2c78bbce  # v1.5.0
+        uses: chaotic-ground/wikven/actions/bake@bf2aac74bc64d7b212346771f4f70a5a26c07db7  # v1.5.1
         with:
           source: docs
           output: dist
